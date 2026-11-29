@@ -37,3 +37,11 @@ Hooks are in `.pre-commit-config.yaml` at the repo root (pre-commit's default lo
 - **ci-pre-commit**: runs all linters on PRs to `main`
 - **ci-test-install**: runs `setup.sh` then `tests/check-prompt.sh` on both `ubuntu-24.04` and `macos-26` (plus `tests/check-browser-libs.sh` on Ubuntu) on PRs to `main` (only when `src/` or `tests/` files change), with `GITHUB_TOKEN` set so mise's GitHub API calls are not rate-limited
 - **cd-tag**: auto-creates a semver tag on every merge to `main` (default bump: patch)
+
+## Decisions not to re-litigate
+
+Changes considered and declined, one line each: what, why not, and what
+would change the answer. Reviews read this first, so they don't propose
+them again.
+
+- None yet.
