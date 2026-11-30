@@ -28,10 +28,10 @@ gcloud = "594.0.1"
 
 # AWS CLI v2. Named with its backend, like kubelogin, so Renovate's mise
 # manager can resolve it.
-"aqua:aws/aws-cli" = "2.42.3"
+"aqua:aws/aws-cli" = "2.42.4"
 
 # GitHub
-gh = "2.105.0"
+gh = "2.106.0"
 
 # Terraform: a default for repos that pin none. Repos pin their own in
 # mise.toml (or, until they move, .terraform-version: see [settings]).
@@ -41,7 +41,7 @@ terraform-docs = "0.25.1"
 checkov = "3.4.5"
 
 # Kubernetes
-kubectl = "1.37.2"
+kubectl = "1.37.3"
 helm = "4.3.2"
 k9s = "0.51.0"
 kubectx = "0.11.0"
