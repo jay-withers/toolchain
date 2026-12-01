@@ -28,7 +28,7 @@ gcloud = "594.0.1"
 
 # AWS CLI v2. Named with its backend, like kubelogin, so Renovate's mise
 # manager can resolve it.
-"aqua:aws/aws-cli" = "2.42.4"
+"aqua:aws/aws-cli" = "2.42.5"
 
 # GitHub
 gh = "2.106.0"
