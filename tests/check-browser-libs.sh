@@ -1,9 +1,6 @@
 #!/usr/bin/env bash
-# Run after src/setup.sh on Linux: every shared library Playwright's Chromium
-# links against resolves, so the apps' browser tests can launch it. The sonames
-# match the packages src/linux.sh installs. GitHub's ubuntu-24.04 runner ships
-# them all already, so only `make test` (a bare ubuntu:24.04) really tests the
-# install; CI's run only catches a soname that stops resolving.
+# Run after src/setup.sh on Linux. GitHub's runner already has these libraries,
+# so only `make test` (a bare ubuntu:24.04) really tests the install.
 set -euo pipefail
 
 SONAMES=(
@@ -16,7 +13,6 @@ SONAMES=(
 )
 
 echo "==> Checking Chromium's system libraries"
-# The linker cache's first column is each library's soname.
 cache="$(/sbin/ldconfig -p | awk 'NR > 1 { print $1 }')"
 missing=()
 for so in "${SONAMES[@]}"; do

@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Both platforms, once linux.sh or macos.sh has put mise on PATH: link the
-# global tool list, install it, wire up the shell, and check the result.
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -21,8 +19,7 @@ verify() {
 verify mise
 
 echo "==> Linking the global tool list"
-# A symlink into this clone, so `git pull && mise install` is the whole update.
-# conf.d rather than config.toml so your own global config is never replaced.
+# conf.d rather than config.toml, so your own global config is never replaced.
 mkdir -p "$MISE_CONF_D"
 ln -sfn "$REPO_DIR/src/mise/config.toml" "$MISE_CONF_D/toolchain.toml"
 echo "  $MISE_CONF_D/toolchain.toml -> $REPO_DIR/src/mise/config.toml"
@@ -46,12 +43,8 @@ verify helm version
 verify k9s version
 
 echo "==> Pinning pre-commit's Node"
-# pre-commit ignores executables under a shims directory, so it never finds
-# mise's node and builds each Node hook (commitlint) with nodeenv instead.
-# Unpinned, nodeenv takes the newest Node build, and a prerelease tag
-# ("27.0.0-alpha") crashes its version parser, failing every commit. Pin it to
-# the node mise installed. Rewritten on each run to follow Renovate's bumps,
-# but only while the file is ours.
+# pre-commit ignores shims, so builds Node hooks with nodeenv, whose newest Node
+# can be a prerelease that crashes its version parser. Pin it to mise's node.
 NODEENVRC="$HOME/.nodeenvrc"
 if [[ ! -e "$NODEENVRC" ]] || grep -qF "# toolchain: nodeenv" "$NODEENVRC"; then
   printf '# toolchain: nodeenv (written by toolchain/src/common.sh)\n[nodeenv]\nnode = %s\n' \
@@ -75,10 +68,7 @@ _append_if_missing() {
   echo "  configured: $file ($marker)"
 }
 
-# Shims rather than `mise activate`: a shim picks the version the current
-# directory's mise.toml pins at the moment the command runs, so non-interactive
-# shells (VS Code tasks, Claude Code, make) get the repo's version too.
-# `mise activate` only updates PATH from an interactive prompt hook.
+# Shims rather than `mise activate`, so non-interactive shells get the repo's version too.
 BREW_ENV=""
 if [[ "$(uname)" == "Darwin" ]]; then
   # shellcheck disable=SC2016  # expands at shell startup, not here
@@ -94,20 +84,14 @@ ZSH_PROFILE_BLOCK="${PROFILE_BLOCK//activate bash/activate zsh}"
 ZSHRC_BLOCK="${ZSH_PROFILE_BLOCK}
 autoload -Uz compinit && compinit -i"
 
-# Everything else interactive (prompt, autosuggestions, completions, history
-# search) lives in src/shell/rc.{bash,zsh} in this clone, so `git pull` updates
-# it. The rc file only sources it, guarded so a moved clone is a no-op.
-# To opt out, delete the source line but keep the "# toolchain: shell" comment,
-# so re-runs leave it out.
+# To opt out, delete the source line but keep the "# toolchain: shell" comment.
 BASHRC_SHELL_BLOCK="# toolchain: shell
 [[ -f \"$REPO_DIR/src/shell/rc.bash\" ]] && source \"$REPO_DIR/src/shell/rc.bash\""
 ZSHRC_SHELL_BLOCK="# toolchain: shell
 [[ -f \"$REPO_DIR/src/shell/rc.zsh\" ]] && source \"$REPO_DIR/src/shell/rc.zsh\""
 
-# The "# toolchain: mise" block used to generate kubectl's and helm's
-# completions on every shell start, close to a second through mise's shims.
-# src/shell/rc.{bash,zsh} now cache them, so drop those two lines - only where
-# they sit in that block, never a copy of yours elsewhere.
+# Drop the kubectl/helm completion lines an older "# toolchain: mise" block ran
+# on every shell start, only inside that block.
 _drop_k8s_completions() {
   local file="$1" tmp
   [[ -f "$file" ]] && grep -qE '^command -v (kubectl|helm) &>/dev/null && source <\((kubectl|helm) completion (bash|zsh)\)$' "$file" || return 0
@@ -130,13 +114,8 @@ _drop_k8s_completions() {
   rm -f "$tmp"
 }
 
-# Before src/shell/, setup wrote a "# toolchain: prompt" block of inline lines,
-# which the files above now cover. Remove that block - the marker and the
-# starship, ble.sh and zsh-autosuggestions lines straight after it, nothing
-# elsewhere - so nothing loads twice. If its starship line had been deleted
-# (opted out), the marker becomes "# toolchain: shell" on its own, which keeps
-# the opt-out. The original file is kept as <file>.toolchain-bak (an existing
-# backup is never overwritten, so it stays the earliest).
+# Remove an older "# toolchain: prompt" block so nothing loads twice. A deleted
+# starship line (opted out) leaves "# toolchain: shell" on its own.
 _migrate_prompt_block() {
   local file="$1" tmp
   grep -qxF "# toolchain: prompt" "$file" 2>/dev/null || return 0
@@ -179,9 +158,8 @@ if [[ "$(uname)" == "Darwin" ]] || command -v zsh &>/dev/null; then
 fi
 
 echo "==> Making zsh the login shell"
-# macOS has defaulted to zsh since Catalina. On Linux, chsh through sudo, as
-# apt was. TOOLCHAIN_LOGIN_SHELL=keep leaves your login shell alone.
-# The system zsh (apt's /usr/bin/zsh), not whichever zsh PATH finds first.
+# TOOLCHAIN_LOGIN_SHELL=keep leaves your login shell alone. The system zsh, not
+# whichever PATH finds first.
 ZSH_PATH="$(grep -m1 -xE '/(usr/)?bin/zsh' /etc/shells 2>/dev/null || command -v zsh || true)"
 LOGIN_SHELL="$( (getent passwd "$(id -un)" 2>/dev/null || true) | cut -d: -f7)"
 if [[ "$(uname)" == "Darwin" ]]; then
@@ -198,8 +176,7 @@ else
 fi
 
 echo "==> Checking Docker"
-# Not installed here: on WSL, Docker Desktop's WSL integration provides it, and
-# a daemon is too machine-specific for a bootstrap script to choose for you.
+# Not installed: on WSL, Docker Desktop's integration provides it.
 if ! command -v docker &>/dev/null; then
   echo "  WARN: no docker CLI. Install Docker Desktop and enable WSL integration for this distro"
   echo "        (or Docker Engine: https://docs.docker.com/engine/install/ubuntu/)."

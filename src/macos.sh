@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# macOS: Homebrew for mise and the few things mise does not manage. Every
-# other tool comes from src/mise/config.toml via common.sh.
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
