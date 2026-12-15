@@ -24,7 +24,7 @@ powershell = "7.7.1"
 # Renovate's mise manager can't resolve the vfox backend mise's registry uses,
 # so renovate.json tracks it through the google/cloud-sdk image's tags, which
 # carry the same version.
-gcloud = "594.0.1"
+gcloud = "595.0.0"
 
 # AWS CLI v2. Named with its backend, like kubelogin, so Renovate's mise
 # manager can resolve it.
