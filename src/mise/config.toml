@@ -17,7 +17,7 @@
 # wheels for the global python.
 "pypi:azure-cli" = { version = "2.94.1", python = "3.14" }
 # The registry's "kubelogin" is int128/kubelogin, an unrelated OIDC helper.
-"aqua:Azure/kubelogin" = "0.2.22"
+"aqua:Azure/kubelogin" = "0.2.23"
 powershell = "7.7.1"
 
 # Google Cloud: gcloud, gsutil and bq, with the SDK's own bundled Python.
@@ -28,10 +28,10 @@ gcloud = "595.0.0"
 
 # AWS CLI v2. Named with its backend, like kubelogin, so Renovate's mise
 # manager can resolve it.
-"aqua:aws/aws-cli" = "2.43.7"
+"aqua:aws/aws-cli" = "2.44.5"
 
 # GitHub
-gh = "2.107.0"
+gh = "2.108.0"
 
 # Terraform: a default for repos that pin none. Repos pin their own in
 # mise.toml (or, until they move, .terraform-version: see [settings]).
@@ -41,7 +41,7 @@ terraform-docs = "0.25.1"
 checkov = "3.4.5"
 
 # Kubernetes
-kubectl = "1.37.4"
+kubectl = "1.38.0"
 helm = "4.3.3"
 k9s = "0.60.0"
 kubectx = "0.11.0"
@@ -50,26 +50,26 @@ kubectx = "0.11.0"
 # extension bundles its own; this is for terminals. Named with its backend,
 # like kubelogin, so Renovate's mise manager can resolve it. Renovate bumps it,
 # so [env] below turns off its self-updater.
-"aqua:anthropics/claude-code" = "2.1.346"
+"aqua:anthropics/claude-code" = "2.1.353"
 
 # Languages and the hooks every repo runs
 python = "3.15.3"
-uv = "0.13.14"
-node = "26.15.0"
+uv = "0.14.0"
+node = "26.15.1"
 pre-commit = "4.7.0"
 shellcheck = "0.12.0"
 actionlint = "1.7.12"
 gitleaks = "8.30.1"
 jq = "1.8.2"
-yq = "4.54.3"
+yq = "4.55.1"
 
 # Interactive shells, wired in by src/shell/rc.{bash,zsh}: the prompt
 # (directory, git branch and status), Ctrl-R history search, `z` to jump to a
 # directory, and `usage`, which `mise completion` needs
 starship = "1.28.0"
-atuin = "18.28.0"
+atuin = "18.29.0"
 zoxide = "0.11.0"
-usage = "7.6.0"
+usage = "7.6.1"
 
 [env]
 # Set whenever a mise shim runs, so it covers every way claude starts
