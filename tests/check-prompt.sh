@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
-# Run after src/setup.sh: checks the interactive-shell setup it wrote loads in
-# a fresh interactive shell - zsh everywhere, bash too on Linux - and that zsh
-# is the login shell on Linux. shims=0: nothing run on every prompt or
-# command goes through a mise shim, which costs a few hundred ms a call.
+# Run after src/setup.sh. shims=0: nothing on every prompt goes through a mise
+# shim, which costs a few hundred ms a call.
 set -euo pipefail
 
 fail() { echo "  FAIL: $*"; exit 1; }
@@ -29,8 +27,7 @@ out="$(grep -ao 'CHECK .*' <<<"$raw" | tail -1 || true)"
   fail "zsh is missing part of its setup: ${out:-no output}"
 echo "  ok: zsh (starship, autosuggestions, syntax highlighting, atuin, zoxide, completions)"
 
-# claude, from a terminal as you would start it. It runs through its mise
-# shim, which applies the global config's [env].
+# Through its mise shim, which applies the global config's [env].
 claude_version="$(zsh -ic 'claude --version' </dev/null 2>/dev/null | grep -a 'Claude Code' | tail -1 || true)"
 [[ -n "$claude_version" ]] || fail "claude --version failed in zsh (not installed by mise?)"
 [[ "$(zsh -ic 'mise exec -- printenv DISABLE_AUTOUPDATER' </dev/null 2>/dev/null | tail -1)" == "1" ]] ||
@@ -41,19 +38,14 @@ if [[ "$(uname)" != "Darwin" ]]; then
   check_rc "$HOME/.bashrc"
   blesh="${XDG_DATA_HOME:-$HOME/.local/share}/toolchain/blesh/ble.sh"
   [[ -f "$blesh" ]] || fail "ble.sh not installed at $blesh"
-  # ble.sh only loads in a real interactive shell (not `bash -c`), so drive
-  # one through a pseudo-terminal, as a terminal ble.sh supports (CI and
-  # `docker run` without -t set no usable TERM). The probe is in a file so
-  # ble.sh's line editor only has to take one simple line.
+  # ble.sh only loads in a real interactive shell, so drive one through a pty.
   probe="$(mktemp)"
   # shellcheck disable=SC2016  # evaluated by the interactive bash
   printf '%s\n' \
     'shims=$(declare -f | grep -c mise/shims/)$(type -P atuin zoxide starship | grep -c mise/shims/)' \
     'echo "CHECK starship=${STARSHIP_SHELL:-} ble=${BLE_VERSION:+y} atuin=${ATUIN_SESSION:+y} zoxide=$(type -t __zoxide_z) completions=$(complete -p gh mise az kubectl helm 2>/dev/null | wc -l) shims=$shims"' \
     > "$probe"
-  # ble.sh builds its cache on its first start and drops anything typed
-  # meanwhile, so start one shell to warm it up, then type the probe into a
-  # second once its prompt has had a moment to come up.
+  # ble.sh drops input while it builds its cache on first start, so warm it up first.
   run_bash() { TERM=xterm-256color LANG=C.UTF-8 timeout 300 script -qec "bash -i" /dev/null 2>&1 | tr -d '\r'; }
   printf 'exit\n' | run_bash >/dev/null || true
   raw="$( { sleep 3; printf 'source %s; exit\n' "$probe"; } | run_bash || true)"

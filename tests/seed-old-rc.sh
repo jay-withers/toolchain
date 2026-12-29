@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
-# For tests/test.sh: give the container's ~/.bashrc and ~/.zshrc the
-# "# toolchain: prompt" block an earlier setup.sh wrote, so the run checks
-# that common.sh migrates it to "# toolchain: shell", plus the old
-# "# toolchain: mise" block, whose kubectl/helm completion lines it drops.
+# Seeds the old "# toolchain: prompt" and "# toolchain: mise" blocks so the run
+# checks common.sh migrates them.
 set -euo pipefail
 # shellcheck disable=SC2016  # written literally, as setup.sh wrote it
 printf '%s\n' '' '# toolchain: mise' \
