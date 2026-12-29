@@ -10,10 +10,10 @@
 powershell = "7.7.1"
 
 # renovate.json tracks it through the google/cloud-sdk image's tags.
-gcloud = "596.0.1"
+gcloud = "596.0.2"
 
 # Named with its backend so Renovate can resolve it.
-"aqua:aws/aws-cli" = "2.44.5"
+"aqua:aws/aws-cli" = "2.44.8"
 
 # GitHub
 gh = "2.108.0"
@@ -31,7 +31,7 @@ k9s = "0.60.0"
 kubectx = "0.11.0"
 
 # Named with its backend so Renovate can resolve it; [env] turns off its updater.
-"aqua:anthropics/claude-code" = "2.1.353"
+"aqua:anthropics/claude-code" = "2.1.358"
 
 # Languages and the hooks every repo runs
 python = "3.15.3"
@@ -45,10 +45,10 @@ jq = "1.8.2"
 yq = "4.55.1"
 
 # `usage` is what `mise completion` needs.
-starship = "1.28.0"
+starship = "1.28.1"
 atuin = "18.29.0"
 zoxide = "0.11.0"
-usage = "7.6.1"
+usage = "7.7.0"
 
 [env]
 # Set whenever a shim runs, so claude's updater never replaces Renovate's pin.
